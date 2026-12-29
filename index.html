@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>答辩追问舱 · 证据版</title>
+<meta name="description" content="AI 答辩追问工具：每问锚定材料原句，判定答上了/回避了/自相矛盾，最后生成漏洞地图。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">舱</span>
+    <div>
+      <h1>答辩追问舱</h1>
+      <p>证据版 · 每问锚定材料原句，抓漏洞，不陪聊</p>
+    </div>
+  </div>
+  <button id="btn-settings" class="btn btn-ghost" type="button">⚙ 模型设置</button>
+</header>
+
+<main class="container">
+
+  <!-- 设置面板 -->
+  <section id="settings-panel" class="card settings hidden" aria-label="模型设置">
+    <h2>模型设置（BYOK）</h2>
+    <p class="hint">填你自己的 API Key，只保存在本机浏览器 localStorage，不会上传到任何服务器（请求直连你填的接口地址）。不填 Key 也可以用演示模式。</p>
+    <div class="provider-row" id="provider-row">
+      <button type="button" class="chip" data-provider="deepseek">DeepSeek</button>
+      <button type="button" class="chip" data-provider="qwen">通义千问</button>
+      <button type="button" class="chip" data-provider="tokenhub">腾讯 TokenHub</button>
+      <button type="button" class="chip" data-provider="openai">OpenAI</button>
+      <button type="button" class="chip" data-provider="custom">自定义</button>
+    </div>
+    <label>接口地址 Base URL
+      <input id="set-baseurl" type="url" placeholder="https://api.deepseek.com/v1" autocomplete="off">
+    </label>
+    <label>API Key
+      <input id="set-apikey" type="password" placeholder="sk-..." autocomplete="off">
+    </label>
+    <label>模型名
+      <input id="set-model" type="text" placeholder="deepseek-chat" autocomplete="off">
+    </label>
+    <div class="row">
+      <button id="btn-save-settings" class="btn btn-primary" type="button">保存设置</button>
+      <button id="btn-clear-settings" class="btn btn-ghost" type="button">清除 Key</button>
+      <span id="settings-status" class="hint"></span>
+    </div>
+  </section>
+
+  <!-- 第一步：输入材料 -->
+  <section id="screen-input" class="card">
+    <h2>第一步 · 放入你的项目材料</h2>
+    <p class="hint">粘贴课程项目、竞赛方案或 README 的核心段落（建议 300–3000 字）。评委会逐句盯着你写的原话追问。</p>
+    <textarea id="material" rows="12" placeholder="例如：本项目面向大学生群体，开发了一款智能排课助手，准确率提升 30%，预计覆盖 10 万用户……"></textarea>
+    <div class="row wrap">
+      <span class="label">评委风格</span>
+      <div class="provider-row" id="judge-row">
+        <button type="button" class="chip chip-active" data-judge="tech">技术评委</button>
+        <button type="button" class="chip" data-judge="contest">竞赛评委</button>
+        <button type="button" class="chip" data-judge="product">产品评委</button>
+      </div>
+    </div>
+    <div class="row wrap">
+      <button id="btn-start" class="btn btn-primary btn-lg" type="button">开始追问（6 轮）</button>
+      <button id="btn-demo" class="btn btn-lg" type="button">▶ 演示模式（免 Key）</button>
+      <button id="btn-load-example" class="btn btn-ghost" type="button">填入示例材料</button>
+    </div>
+    <p id="mode-note" class="hint"></p>
+  </section>
+
+  <!-- 第二步：追问对话 -->
+  <section id="screen-chat" class="card hidden">
+    <div class="chat-head">
+      <h2 id="chat-title">追问进行中</h2>
+      <span id="round-indicator" class="badge">第 1 / 6 轮</span>
+      <span id="demo-badge" class="badge badge-demo hidden">演示模式 · 脚本评委</span>
+    </div>
+    <div class="progress"><div id="progress-bar"></div></div>
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+    <div id="answer-area">
+      <textarea id="answer" rows="4" placeholder="回答评委的问题。回避会被追问，矛盾会被对质。"></textarea>
+      <div class="row">
+        <button id="btn-submit-answer" class="btn btn-primary" type="button">提交回答</button>
+        <button id="btn-retry" class="btn btn-ghost hidden" type="button">重试本轮</button>
+        <button id="btn-quit" class="btn btn-ghost" type="button">放弃本轮预演</button>
+      </div>
+    </div>
+    <div id="chat-loading" class="loading hidden"><span class="spinner"></span><span id="loading-text">评委正在看你的材料……</span></div>
+  </section>
+
+  <!-- 第三步：漏洞地图报告 -->
+  <section id="screen-report" class="card hidden">
+    <div class="chat-head">
+      <h2>漏洞地图</h2>
+      <span id="report-demo-badge" class="badge badge-demo hidden">演示模式 · 示例报告</span>
+    </div>
+    <div id="report-body"></div>
+    <div class="row wrap">
+      <button id="btn-export-md" class="btn btn-primary" type="button">下载 Markdown 报告</button>
+      <button id="btn-copy-md" class="btn" type="button">复制报告</button>
+      <button id="btn-restart" class="btn btn-ghost" type="button">再来一轮</button>
+    </div>
+    <p class="hint">评分仅供参考，是模型对本轮问答的粗略估计，不能替代真评委和导师的判断。</p>
+  </section>
+
+  <footer class="footer">
+    <p>答辩追问舱 · 证据版 — 开源小工具。你的材料和 Key 只留在本机浏览器；调用模型时材料会发送到你自己填的接口地址。</p>
+  </footer>
+</main>
+
+<div id="toast" class="toast hidden" role="alert"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

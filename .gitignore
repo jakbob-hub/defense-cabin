@@ -1,0 +1,15 @@
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# 本地密钥与环境（切勿提交真实 Key）
+.env
+.env.*
+*.key
+
+# 依赖与构建产物（本项目无构建步骤，预留）
+node_modules/
+dist/
