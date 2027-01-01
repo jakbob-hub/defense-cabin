@@ -64,6 +64,8 @@ python3 -m http.server 8000
 
 欢迎提 Issue 和 PR，尤其欢迎贡献真实的答辩材料样本（脱敏后）和追问质量反馈：哪一问问到了点子上，哪一问是废话。
 
+作者：bean spinoza
+
 ## License
 
 [MIT](LICENSE)
